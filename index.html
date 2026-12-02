@@ -104,6 +104,14 @@ h1 span { color: var(--glow); font-weight: 300; }
 .door.dec25 .n { color: var(--glow); }
 .door .tag { position: absolute; top: 5px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--glow); }
 
+.dow { text-align: center; font: 400 0.75rem var(--font-display); letter-spacing: 0.1em; color: var(--muted); padding-bottom: 2px; }
+#suForm .lbl { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+.pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+#suForm .pick label.day { display: block; position: relative; margin: 0; }
+#suForm .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; border: 0; }
+.pick label.day span { display: grid; place-items: center; aspect-ratio: 1 / 1; border: 1px solid var(--line); border-radius: 10px; font: 400 1rem var(--font-display); color: var(--snow); background: rgba(11, 23, 48, 0.7); cursor: pointer; font-variant-numeric: tabular-nums; }
+.pick input:checked + span { background: var(--glow); color: var(--night); border-color: var(--glow); }
+#suForm .pick input:focus-visible + span { outline: 2px solid var(--snow); outline-offset: 2px; }
 .panel {
   margin-top: 22px; border: 1px solid rgba(244,199,106,0.5); border-radius: 16px;
   background: linear-gradient(180deg, rgba(244,199,106,0.14), rgba(11,23,48,0.6));
@@ -173,14 +181,16 @@ footer { margin-top: 34px; text-align: center; font-size: 0.8rem; color: var(--m
         <input id="fName" name="name" type="text" autocomplete="name" maxlength="20" required>
         <label for="fId">학번</label>
         <input id="fId" name="sid" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 20260000" required>
-        <label for="fDate">받고 싶은 날짜</label>
-        <select id="fDate" name="date" required></select>
+        <label for="fPhone">전화번호</label>
+        <input id="fPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000" required>
+        <span class="lbl" id="fDateLbl">받고 싶은 날짜</span>
+        <div class="pick" id="fDate" role="radiogroup" aria-labelledby="fDateLbl"></div>
         <div class="hp" aria-hidden="true"><label for="fWeb">웹사이트</label><input id="fWeb" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <label class="agree" for="fAgree"><input id="fAgree" type="checkbox"> 개인정보(이름, 학번) 수집·이용에 동의합니다.</label>
+        <label class="agree" for="fAgree"><input id="fAgree" type="checkbox"> 개인정보(이름, 학번, 전화번호) 수집·이용에 동의합니다.</label>
         <button class="apply" id="fBtn" type="submit">신청하기</button>
         <p class="msg" id="fMsg" role="status" aria-live="polite"></p>
       </form>
-      <p class="a">같은 학번·이름으로 다시 제출하면 날짜가 바뀌어요. 수집 항목: 이름, 학번 · 이용 목적: 선물 날짜 배정 · 보관: 행사 종료 후 즉시 파기</p>
+      <p class="a">같은 학번·이름으로 다시 제출하면 날짜가 바뀌어요. 수집 항목: 이름, 학번, 전화번호 · 이용 목적: 선물 날짜 배정 및 안내 · 보관: 행사 종료 후 즉시 파기</p>
     </div>
   </section>
 
@@ -225,13 +235,16 @@ function unlocked(n) { return isDay(n) && (previewBox.checked || n <= todayNum);
 
 function render() {
   grid.innerHTML = "";
-  for (var n = 1; n <= 25; n++) {
+  ["월", "화", "수", "목", "금"].forEach(function (w) { var h = document.createElement("div"); h.className = "dow"; h.textContent = w; h.setAttribute("aria-hidden", "true"); grid.appendChild(h); });
+  for (var k = 0; k < new Date(YEAR, 11, 10).getDay() - 1; k++) { var sp = document.createElement("div"); sp.setAttribute("aria-hidden", "true"); grid.appendChild(sp); }
+  for (var n = 10; n <= 25; n++) {
+    if (!isDay(n)) continue;
     (function (n) {
       var b = document.createElement("button");
       var open = unlocked(n);
       b.type = "button";
       b.setAttribute("role", "listitem");
-      b.className = "door" + (open ? "" : " locked") + (isDay(n) ? "" : " off") + (opened[n] ? " opened" : "") + (n === todayNum ? " today" : "") + (n === 25 ? " dec25" : "");
+      b.className = "door" + (open ? "" : " locked") + (opened[n] ? " opened" : "") + (n === todayNum ? " today" : "") + (n === 25 ? " dec25" : "");
       b.setAttribute("aria-label", "12월 " + n + "일" + (open ? "" : " 아직 열 수 없어요"));
       if (!open) b.setAttribute("aria-disabled", "true");
       b.innerHTML = '<span class="n">' + n + '</span><span class="m">DEC</span>' + (open && !opened[n] ? '<span class="tag"></span>' : "");
@@ -270,27 +283,37 @@ previewBox.addEventListener("change", render);
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbxUkrl0Szczb8eg2xtmU6pz-jcXE5YW1lqRjxmgZn6kkG4625SoWX951V5l-oRQAJChHg/exec";
 var dateSel = document.getElementById("fDate");
 (function () {
-  var ph = document.createElement("option"); ph.value = ""; ph.textContent = "날짜를 골라주세요"; dateSel.appendChild(ph);
-  var W = ["일", "월", "화", "수", "목", "금", "토"];
+  ["월", "화", "수", "목", "금"].forEach(function (w) { var h = document.createElement("div"); h.className = "dow"; h.textContent = w; h.setAttribute("aria-hidden", "true"); dateSel.appendChild(h); });
+  for (var k = 0; k < new Date(YEAR, 11, 10).getDay() - 1; k++) { var sp = document.createElement("div"); sp.setAttribute("aria-hidden", "true"); dateSel.appendChild(sp); }
   for (var d = 10; d <= 25; d++) if (isDay(d)) {
-    var o = document.createElement("option"); o.value = d; o.textContent = "12월 " + d + "일 (" + W[new Date(YEAR, 11, d).getDay()] + ")"; dateSel.appendChild(o);
+    var lb = document.createElement("label"); lb.className = "day";
+    var ip = document.createElement("input"); ip.type = "radio"; ip.name = "date"; ip.value = d; ip.required = true;
+    ip.setAttribute("aria-label", "12월 " + d + "일");
+    var sn = document.createElement("span"); sn.textContent = d;
+    lb.appendChild(ip); lb.appendChild(sn); dateSel.appendChild(lb);
   }
 })();
+var phoneEl = document.getElementById("fPhone");
+if (phoneEl) phoneEl.addEventListener("input", function () {
+  var d = phoneEl.value.replace(/\D/g, "").slice(0, 11);
+  phoneEl.value = d.length > 7 ? d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + "-" + d.slice(-4) : d.length > 3 ? d.slice(0, 3) + "-" + d.slice(3) : d;
+});
 var form = document.getElementById("suForm");
 var lastSent = 0;
 if (form) form.addEventListener("submit", function (e) {
   e.preventDefault();
   var msg = document.getElementById("fMsg"), btn = document.getElementById("fBtn");
-  var name = document.getElementById("fName").value.trim(), sid = document.getElementById("fId").value.trim(), date = dateSel.value;
+  var name = document.getElementById("fName").value.trim(), sid = document.getElementById("fId").value.trim(), date = (document.querySelector("#fDate input:checked") || {}).value || "", phone = document.getElementById("fPhone").value.replace(/\D/g, "");
   function say(t, err) { msg.textContent = t; msg.className = "msg" + (err ? " err" : ""); }
   if (!/^[가-힣A-Za-z][가-힣A-Za-z ]{0,19}$/.test(name)) return say("이름은 한글 또는 영문으로 입력해주세요.", true);
   if (!/^\d{8,10}$/.test(sid)) return say("학번은 숫자 8~10자리로 입력해주세요.", true);
+  if (!/^01[016789]\d{7,8}$/.test(phone)) return say("전화번호를 010-0000-0000 형식으로 입력해주세요.", true);
   if (!date) return say("받고 싶은 날짜를 골라주세요.", true);
   if (!document.getElementById("fAgree").checked) return say("개인정보 수집·이용에 동의해주세요.", true);
   if (Date.now() - lastSent < 15000) return say("잠시 후 다시 시도해주세요.", true);
   if (!ENDPOINT) return say("신청 기능을 준비 중이에요. 잠시 후 다시 시도해주세요.", true);
   btn.disabled = true; lastSent = Date.now(); say("보내는 중…");
-  fetch(ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ name: name, sid: sid, date: "12월 " + date + "일", website: document.getElementById("fWeb").value }) })
+  fetch(ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ name: name, sid: sid, date: "12월 " + date + "일", phone: phone, website: document.getElementById("fWeb").value }) })
     .then(function () { say("신청을 보냈어요. 12월 " + date + "일 칸을 기다려주세요! 처리 결과는 시트에서 확인해요."); form.reset(); })
     .catch(function () { say("전송에 실패했어요. 네트워크를 확인하고 다시 눌러주세요.", true); })
     .then(function () { btn.disabled = false; });
