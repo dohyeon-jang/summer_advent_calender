@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<title>호스피 어드벤트 캘린더</title>
+<title>Christmas Advent Calendar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jost:wght@200;300;400&display=swap">
 <style>
@@ -41,7 +41,7 @@ main { position: relative; z-index: 1; max-width: 760px; margin-inline: auto; }
 header { text-align: center; padding-block: 12px 24px; }
 .eyebrow { font-size: 0.8rem; letter-spacing: 0.18em; color: var(--muted); margin: 0 0 6px; }
 h1 {
-  font: 200 clamp(2.6rem, 11vw, 4.4rem)/1.05 var(--font-display);
+  font: 200 clamp(2.2rem, 9.5vw, 3.8rem)/1.05 var(--font-display);
   letter-spacing: 0.02em; margin: 0; color: var(--snow);
   text-wrap: balance;
 }
@@ -136,9 +136,9 @@ footer { margin-top: 34px; text-align: center; font-size: 0.8rem; color: var(--m
 <main>
   <header>
     <p class="eyebrow">HOSPITALITY경영학과 학생회 여름</p>
-    <h1>Ho<span>:</span>risen<br>Advent</h1>
+    <h1>Christmas<br><span>Advent</span> Calendar</h1>
     <p class="sub">크리스마스를 기다리는 두근거림을 하루에 한 칸씩 열어보세요.</p>
-    <p class="dates">2026. 12. 10 — 12. 25 · 평일</p>
+    <p class="dates">2026. 12. 10 — 12. 25 · 주말 제외</p>
     <div class="hill" aria-hidden="true">
       <svg viewBox="0 0 150 120" fill="none">
         <ellipse cx="75" cy="108" rx="72" ry="12" fill="#e9f3fb"/>
@@ -161,7 +161,6 @@ footer { margin-top: 34px; text-align: center; font-size: 0.8rem; color: var(--m
     <p class="day" id="pDay">—</p>
     <p class="when" id="pWhen"></p>
     <h2 id="pGift">칸을 눌러 오늘의 선물을 확인하세요</h2>
-    <p class="who" id="pWho"></p>
     <p class="note" id="pNote"></p>
   </div>
 
@@ -186,26 +185,26 @@ footer { margin-top: 34px; text-align: center; font-size: 0.8rem; color: var(--m
   </section>
 
   <div class="how">
-    <section><h3>참여 방법</h3><p>위 신청서에 이름·학번을 쓰고 받고 싶은 날짜를 골라 제출하세요. 날짜 변경은 12/7~12/9까지만 가능해요.</p></section>
-    <section><h3>공개 방식</h3><p>12월 10일부터 평일마다 해당 날짜의 칸이 열려요. 열린 칸에 그날의 선물과 담당자가 공개돼요.</p></section>
+    <section><h3>참여 방법</h3><p>위 신청서에 이름·학번을 쓰고 받고 싶은 날짜를 골라 제출하세요. 날짜 바꾸기는 12/7~12/9까지만 가능해요. 12/10부터는 날짜를 발표하기 때문에 수정할 수 없어요.</p></section>
+    <section><h3>공개 방식</h3><p>12월 10일부터 주말을 뺀 평일마다 그날의 창문에 불이 켜져요. 불이 켜진 창문을 누르면 그날의 선물이 공개돼요. 담당자는 공개하지 않아요.</p></section>
   </div>
   <footer>경희대학교 Hospitality경영학과 제3대 학생회 '여름'</footer>
 </main>
 
 <script>
 /* ===== 선물 구성 (여기만 고치면 됩니다) =====
-   gift: 선물 이름, who: 담당자, note: 한 줄 안내
+   gift: 선물 이름, note: 한 줄 안내
    아래 내용은 구성 확정 전 예시입니다. */
 var YEAR = 2026;
 var GIFTS = {
-  10: { gift: "핫팩 한 개 (예시)", who: "담당자 미정", note: "구성 확정 전 예시 문구입니다." },
-  11: { gift: "따뜻한 차 티백 (예시)", who: "담당자 미정", note: "구성 확정 전 예시 문구입니다." },
-  25: { gift: "크리스마스 특별 선물 (예시)", who: "학생회 전원", note: "구성 확정 전 예시 문구입니다." }
+  10: { gift: "핫팩 한 개 (예시)", note: "구성 확정 전 예시 문구입니다." },
+  11: { gift: "따뜻한 차 티백 (예시)", note: "구성 확정 전 예시 문구입니다." },
+  25: { gift: "크리스마스 특별 선물 (예시)", note: "구성 확정 전 예시 문구입니다." }
 };
-var DEFAULT_GIFT = { gift: "선물 구성 준비 중", who: "담당자 미정", note: "구성이 확정되면 이곳에 공개됩니다." };
+var DEFAULT_GIFT = { gift: "선물 구성 준비 중", note: "구성이 확정되면 이곳에 공개됩니다." };
 
 var grid = document.getElementById("grid");
-var panel = { day: pDay, when: pWhen, gift: pGift, who: pWho, note: pNote };
+var panel = { day: pDay, when: pWhen, gift: pGift, note: pNote };
 var previewBox = document.getElementById("preview");
 var statusEl = document.getElementById("status");
 var opened = {};
@@ -251,7 +250,6 @@ function openDoor(n) {
     panel.day.textContent = n;
     panel.when.textContent = isDay(n) ? "12월 " + n + "일에 열려요" : "열리지 않는 날이에요 (평일 운영)";
     panel.gift.textContent = "조금만 더 기다려주세요";
-    panel.who.textContent = "";
     panel.note.textContent = "";
     return;
   }
@@ -260,7 +258,6 @@ function openDoor(n) {
   panel.day.textContent = n;
   panel.when.textContent = "12월 " + n + "일의 선물";
   panel.gift.textContent = g.gift;
-  panel.who.textContent = "담당 · " + g.who;
   panel.note.textContent = g.note || "";
   if (previewBox.checked) opened[n] = true;
   render();
