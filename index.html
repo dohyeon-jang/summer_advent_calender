@@ -267,7 +267,7 @@ previewBox.addEventListener("change", render);
 
 /* ===== 날짜 신청: 구글 시트로 전송 =====
    ENDPOINT에 앱스스크립트 웹 앱 URL(…/exec)을 붙여 넣으세요. 비어 있으면 전송하지 않습니다. */
-var ENDPOINT = "";
+var ENDPOINT = "https://script.google.com/macros/s/AKfycbxUkrl0Szczb8eg2xtmU6pz-jcXE5YW1lqRjxmgZn6kkG4625SoWX951V5l-oRQAJChHg/exec";
 var dateSel = document.getElementById("fDate");
 (function () {
   var ph = document.createElement("option"); ph.value = ""; ph.textContent = "날짜를 골라주세요"; dateSel.appendChild(ph);
