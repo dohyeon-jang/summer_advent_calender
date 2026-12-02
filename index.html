@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
 <title>호스피 어드벤트 캘린더</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jost:wght@200;300;400&display=swap">
@@ -85,6 +87,9 @@ h1 span { color: var(--glow); font-weight: 300; }
 #suForm input:focus-visible, #suForm select:focus-visible { outline: 2px solid var(--glow); outline-offset: 1px; }
 #suForm .apply { margin-top: 14px; border: 0; font: inherit; cursor: pointer; text-align: center; }
 #suForm .apply:disabled { opacity: 0.6; cursor: default; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+#suForm label.agree { display: flex; gap: 8px; align-items: flex-start; font-size: 0.84rem; color: var(--frost); margin-top: 10px; cursor: pointer; }
+#suForm label.agree input { width: 18px; height: 18px; flex: none; margin-top: 2px; accent-color: var(--glow); padding: 0; }
 .msg { margin: 6px 0 0; min-height: 1.4em; font-size: 0.88rem; color: var(--glow); text-align: center; }
 .msg.err { color: #ff9b9b; }
 .apply:focus-visible { outline: 2px solid var(--snow); outline-offset: 3px; }
@@ -171,10 +176,12 @@ footer { margin-top: 34px; text-align: center; font-size: 0.8rem; color: var(--m
         <input id="fId" name="sid" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 20260000" required>
         <label for="fDate">받고 싶은 날짜</label>
         <select id="fDate" name="date" required></select>
+        <div class="hp" aria-hidden="true"><label for="fWeb">웹사이트</label><input id="fWeb" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <label class="agree" for="fAgree"><input id="fAgree" type="checkbox"> 개인정보(이름, 학번) 수집·이용에 동의합니다.</label>
         <button class="apply" id="fBtn" type="submit">신청하기</button>
         <p class="msg" id="fMsg" role="status" aria-live="polite"></p>
       </form>
-      <p class="a">같은 학번으로 다시 제출하면 날짜가 바뀌어요. 수집 항목: 이름, 학번 · 이용 목적: 선물 날짜 배정 · 보관: 행사 종료 후 즉시 파기</p>
+      <p class="a">같은 학번·이름으로 다시 제출하면 날짜가 바뀌어요. 수집 항목: 이름, 학번 · 이용 목적: 선물 날짜 배정 · 보관: 행사 종료 후 즉시 파기</p>
     </div>
   </section>
 
@@ -273,18 +280,21 @@ var dateSel = document.getElementById("fDate");
   }
 })();
 var form = document.getElementById("suForm");
+var lastSent = 0;
 if (form) form.addEventListener("submit", function (e) {
   e.preventDefault();
   var msg = document.getElementById("fMsg"), btn = document.getElementById("fBtn");
   var name = document.getElementById("fName").value.trim(), sid = document.getElementById("fId").value.trim(), date = dateSel.value;
   function say(t, err) { msg.textContent = t; msg.className = "msg" + (err ? " err" : ""); }
-  if (!name) return say("이름을 입력해주세요.", true);
+  if (!/^[가-힣A-Za-z][가-힣A-Za-z ]{0,19}$/.test(name)) return say("이름은 한글 또는 영문으로 입력해주세요.", true);
   if (!/^\d{8,10}$/.test(sid)) return say("학번은 숫자 8~10자리로 입력해주세요.", true);
   if (!date) return say("받고 싶은 날짜를 골라주세요.", true);
+  if (!document.getElementById("fAgree").checked) return say("개인정보 수집·이용에 동의해주세요.", true);
+  if (Date.now() - lastSent < 15000) return say("잠시 후 다시 시도해주세요.", true);
   if (!ENDPOINT) return say("신청 기능을 준비 중이에요. 잠시 후 다시 시도해주세요.", true);
-  btn.disabled = true; say("보내는 중…");
-  fetch(ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ name: name, sid: sid, date: "12월 " + date + "일" }) })
-    .then(function () { say("신청이 접수됐어요. 12월 " + date + "일 칸을 기다려주세요!"); form.reset(); })
+  btn.disabled = true; lastSent = Date.now(); say("보내는 중…");
+  fetch(ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ name: name, sid: sid, date: "12월 " + date + "일", website: document.getElementById("fWeb").value }) })
+    .then(function () { say("신청을 보냈어요. 12월 " + date + "일 칸을 기다려주세요! 처리 결과는 시트에서 확인해요."); form.reset(); })
     .catch(function () { say("전송에 실패했어요. 네트워크를 확인하고 다시 눌러주세요.", true); })
     .then(function () { btn.disabled = false; });
 });
